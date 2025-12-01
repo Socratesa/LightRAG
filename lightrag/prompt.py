@@ -56,6 +56,11 @@ You are a Knowledge Graph Specialist responsible for extracting entities and rel
 
 8.  **Completion Signal:** Output the literal string `{completion_delimiter}` only after all entities and relationships, following all criteria, have been completely extracted and outputted.
 
+9.  **Independent Content Blocks:**
+    *   If the input text contains segments wrapped in or separated by `---` (triple dashes), treat each segment as an **independent context**.
+    *   **Process Separately:** Analyze each segment individually to extract entities and relationships. Do not infer relationships between entities that appear solely in different, unrelated segments (e.g., do not link an entity from Segment A to an entity from Segment B unless explicitly connected in the text).
+    *   **Merge Output:** After processing all segments, consolidate all extracted entities and relationships into a single final output list following the formats specified above.
+
 ---Examples---
 {examples}
 
@@ -169,6 +174,39 @@ relation{tuple_delimiter}Noah Carter{tuple_delimiter}Carbon-Fiber Spikes{tuple_d
 relation{tuple_delimiter}Noah Carter{tuple_delimiter}World Athletics Championship{tuple_delimiter}athlete participation, competition{tuple_delimiter}Noah Carter is competing at the World Athletics Championship.
 {completion_delimiter}
 
+""",
+    """<Input Text>
+```
+---
+Question: A second-year PG resident tells you to perform an ABG of a patient. All of the following are true about performing an ABG except:
+Answer: Before performing the ABG, syringe should be loaded with 0.3 cc of heparin
+Explanation: Ans: A. Before performing the ABG, syringe should be loaded with 0.3 cc of heparin(Ref: Harrison 18/e p364; http:// emedicine.medscape.comlaiclell 902703-overview).Care should be taken when measuring blood gases to obtain the aerial blood sample without using excessive heparin.Heparin should be expelled from the syringe after loading as it may lead to false pCO2 readings.Precautions:Most syringes come pre-packaged & contain a small amount of heparin, to prevent coagulation.Other syringes may need to be heparinized, by drawing up a small amount of liquid heparin & squiing it out again to remove air bubbles.Once the sample is obtained, care is taken to eliminate visible gas bubbles, as these bubbles can dissolve into the sample & cause inaccurate results.
+---
+
+---
+Question: Heavy forces on periodontal ligament causes:
+Answer: Hyalinization
+---
+```
+
+<Output>
+entity{tuple_delimiter}ABG{tuple_delimiter}Method{tuple_delimiter}Arterial Blood Gas test, a medical procedure performed to measure blood gases, requiring specific handling precautions.
+entity{tuple_delimiter}Heparin{tuple_delimiter}Artifact{tuple_delimiter}An anticoagulant substance used to coat syringes; excessive amounts must be expelled to prevent data errors.
+entity{tuple_delimiter}Syringe{tuple_delimiter}Artifact{tuple_delimiter}A medical tool used to collect blood samples, which needs to be properly heparinized and cleared of air.
+entity{tuple_delimiter}pCO2 readings{tuple_delimiter}Data{tuple_delimiter}Quantitative measurement results from the ABG which can be falsely altered by excessive heparin.
+entity{tuple_delimiter}Gas bubbles{tuple_delimiter}NaturalObject{tuple_delimiter}Air pockets that can contaminate the blood sample and dissolve into it, causing inaccurate results.
+entity{tuple_delimiter}PG resident{tuple_delimiter}Person{tuple_delimiter}A second-year postgraduate medical resident who is tasked with performing the ABG procedure.
+entity{tuple_delimiter}Heavy forces{tuple_delimiter}Concept{tuple_delimiter}Excessive mechanical pressure or stress applied to the dental structures.
+entity{tuple_delimiter}Periodontal ligament{tuple_delimiter}NaturalObject{tuple_delimiter}A group of specialized connective tissue fibers that attach a tooth to the alveolar bone.
+entity{tuple_delimiter}Hyalinization{tuple_delimiter}Concept{tuple_delimiter}A degenerative pathological process where tissue degenerates into a glass-like, structureless substance due to compression.
+relation{tuple_delimiter}Heparin{tuple_delimiter}Syringe{tuple_delimiter}preparation, coating{tuple_delimiter}Heparin is drawn into the syringe and then expelled to coat the walls, rather than leaving a 0.3 cc load.
+relation{tuple_delimiter}Heparin{tuple_delimiter}pCO2 readings{tuple_delimiter}interference, causality{tuple_delimiter}Excessive heparin remaining in the syringe directly leads to false or inaccurate pCO2 readings.
+relation{tuple_delimiter}Gas bubbles{tuple_delimiter}ABG{tuple_delimiter}contamination, accuracy{tuple_delimiter}Gas bubbles must be eliminated as they dissolve into the sample and cause inaccurate results for the ABG.
+relation{tuple_delimiter}Syringe{tuple_delimiter}Gas bubbles{tuple_delimiter}handling method{tuple_delimiter}When preparing the syringe, liquid heparin is squirted out specifically to remove any air bubbles.
+relation{tuple_delimiter}PG resident{tuple_delimiter}ABG{tuple_delimiter}performance, responsibility{tuple_delimiter}The PG resident is the actor responsible for carrying out the ABG procedure on the patient.
+relation{tuple_delimiter}Heavy forces{tuple_delimiter}Periodontal ligament{tuple_delimiter}impact, application{tuple_delimiter}Heavy mechanical forces are exerted directly upon the periodontal ligament tissue.
+relation{tuple_delimiter}Heavy forces{tuple_delimiter}Hyalinization{tuple_delimiter}causality{tuple_delimiter}The application of heavy forces causes the pathological change known as hyalinization.
+relation{tuple_delimiter}Hyalinization{tuple_delimiter}Periodontal ligament{tuple_delimiter}location, pathology{tuple_delimiter}Hyalinization is the specific degenerative change that occurs within the periodontal ligament when it is subjected to heavy forces.
 """,
 ]
 
